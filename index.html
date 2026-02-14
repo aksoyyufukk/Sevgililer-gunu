@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Matematiksel Kalp</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fff5f5;
+            font-family: sans-serif;
+        }
+        canvas {
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        input[type=range] {
+            width: 300px;
+            cursor: pointer;
+        }
+        label {
+            font-weight: bold;
+            color: #d63384;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas" width="600" height="600"></canvas>
+
+    <div class="controls">
+        <label for="kSlider">Katsayı (k): <span id="kValue">50</span></label>
+        <input type="range" id="kSlider" min="0" max="100" step="0.1" value="50">
+    </div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('kSlider');
+        const kDisplay = document.getElementById('kValue');
+
+        const width = canvas.width;
+        const height = canvas.height;
+        const scale = 120; // Çizimi büyütmek için ölçek
+
+        function draw(k) {
+            // Ekranı temizle
+            ctx.clearRect(0, 0, width, height);
+            
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff2e63';
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+
+            // X değerlerini -sqrt(3) ile sqrt(3) arasında tara (denklemdeki karekök tanımı gereği)
+            const startX = -Math.sqrt(3);
+            const endX = Math.sqrt(3);
+            const step = 0.01;
+
+            for (let x = startX; x <= endX; x += step) {
+                // Denklem: y = x^(2/3) + 0.9 * sin(k*x) * sqrt(3 - x^2)
+                const term1 = Math.pow(Math.abs(x), 2/3);
+                const term2 = 0.9 * Math.sin(k * x) * Math.sqrt(3 - x * x);
+                const y = term1 + term2;
+
+                // Canvas koordinatlarına dönüştür (Y ekseni canvas'ta aşağı doğrudur, bu yüzden -y kullanılır)
+                const canvasX = width / 2 + x * scale;
+                const canvasY = height / 2 - y * scale + 50; // +50 biraz aşağı kaydırmak için
+
+                if (x === startX) {
+                    ctx.moveTo(canvasX, canvasY);
+                } else {
+                    ctx.lineTo(canvasX, canvasY);
+                }
+            }
+
+            ctx.stroke();
+            
+            // Estetik dokunuş: Kalbin içini hafifçe doldur
+            ctx.fillStyle = 'rgba(255, 46, 99, 0.1)';
+            ctx.fill();
+        }
+
+        slider.addEventListener('input', (e) => {
+            const k = parseFloat(e.target.value);
+            kDisplay.textContent = k;
+            draw(k);
+        });
+
+        // İlk çizim
+        draw(50);
+    </script>
+</body>
+</html>
